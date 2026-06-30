@@ -22,7 +22,9 @@ class MemoryService {
           ),
         );
       } catch (e) {
-        debugPrint('Failed to initialize Gemini Model in MemoryService: $e');
+        if (kDebugMode) {
+          debugPrint('Failed to initialize Gemini Model in MemoryService: $e');
+        }
       }
     }
   }
@@ -64,7 +66,9 @@ Return ONLY valid JSON.
         final text = response.text ?? '';
         return _parseMemories(text, userId);
       } catch (e) {
-        debugPrint('Gemini Memory Extraction Error: $e. Trying Groq fallback...');
+        if (kDebugMode) {
+          debugPrint('Gemini Memory Extraction Error: $e. Trying Groq fallback...');
+        }
       }
     }
 
@@ -74,7 +78,9 @@ Return ONLY valid JSON.
         final text = await _extractMemoriesWithGroq(prompt, groqKey);
         return _parseMemories(text, userId);
       } catch (groqErr) {
-        debugPrint('Groq Fallback Memory Extraction Error: $groqErr');
+        if (kDebugMode) {
+          debugPrint('Groq Fallback Memory Extraction Error: $groqErr');
+        }
       }
     }
 
@@ -139,7 +145,9 @@ Return ONLY valid JSON.
         );
       }).toList();
     } catch (e) {
-      debugPrint('Failed to parse memories JSON: $e');
+      if (kDebugMode) {
+        debugPrint('Failed to parse memories JSON: $e');
+      }
       return [];
     }
   }

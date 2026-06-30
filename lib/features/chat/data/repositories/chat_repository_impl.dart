@@ -118,7 +118,53 @@ class ChatRepositoryImpl implements ChatRepository {
       if (e.toString().contains('SocketException') || e.toString().contains('Failed host lookup')) {
         return Left(ServerFailure('No internet connection. Please check your network.'));
       }
-      return Left(ServerFailure('Failed to transcribe audio: ${e.toString()}'));
+      final errMsg = e.toString().replaceAll('Exception: ', '');
+      return Left(ServerFailure(errMsg));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> addEmotion({required String messageId, required String userId, required String emotion, required String intensity}) async {
+    try {
+      await remoteDataSource.addEmotion(messageId: messageId, userId: userId, emotion: emotion, intensity: intensity);
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      if (e.toString().contains('SocketException') || e.toString().contains('Failed host lookup')) {
+        return Left(ServerFailure('No internet connection. Please check your network.'));
+      }
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Map<String, dynamic>>>> getUserEmotions(String userId) async {
+    try {
+      final result = await remoteDataSource.getUserEmotions(userId);
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      if (e.toString().contains('SocketException') || e.toString().contains('Failed host lookup')) {
+        return Left(ServerFailure('No internet connection. Please check your network.'));
+      }
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateConversationEmotionalState({required String conversationId, required String overallEmotionalState}) async {
+    try {
+      await remoteDataSource.updateConversationEmotionalState(conversationId: conversationId, overallEmotionalState: overallEmotionalState);
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      if (e.toString().contains('SocketException') || e.toString().contains('Failed host lookup')) {
+        return Left(ServerFailure('No internet connection. Please check your network.'));
+      }
+      return Left(ServerFailure(e.toString()));
     }
   }
 }

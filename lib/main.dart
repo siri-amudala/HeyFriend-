@@ -5,11 +5,11 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'package:google_fonts/google_fonts.dart';
 
 import 'core/services/injection_container.dart' as di;
+import 'core/services/notification_service.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
-import 'features/auth/presentation/bloc/auth_state.dart';
-import 'features/auth/presentation/pages/login_page.dart';
-import 'features/auth/presentation/pages/home_placeholder_page.dart';
+import 'features/auth/presentation/pages/splash_page.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -64,6 +64,9 @@ void main() async {
       
       // Initialize dependency injection services
       await di.init();
+      
+      // Initialize notifications
+      await di.sl<NotificationService>().init();
       
       isSupabaseInitialized = true;
     } else {
@@ -143,15 +146,15 @@ class HeyFriendApp extends StatelessWidget {
       title: 'HeyFriend',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0F0F1A),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF6C63FF),
-          secondary: Color(0xFF00D2FF),
-          surface: Color(0xFF1E1E2F),
-          error: Color(0xFFFF4E64),
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: const Color(0xFFF8F6F1),
+        colorScheme: const ColorScheme.light(
+          primary: Color(0xFFA7BC73),
+          secondary: Color(0xFFB9C98A),
+          surface: Color(0xFFFCFBF8),
+          error: Color(0xFFD97A7A),
         ),
-        textTheme: GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme),
+        textTheme: GoogleFonts.outfitTextTheme(ThemeData.light().textTheme),
         useMaterial3: true,
       ),
       home: !isAppInitialized
@@ -163,23 +166,7 @@ class HeyFriendApp extends StatelessWidget {
               initErrorMessage: initErrorMessage,
               supabaseUrl: supabaseUrl,
             )
-          : BlocBuilder<AuthBloc, AuthState>(
-              builder: (context, state) {
-                if (state is Authenticated) {
-                  return HomePlaceholderPage(user: state.user);
-                } else if (state is AuthLoading || state is AuthInitial) {
-                  return const Scaffold(
-                    body: Center(
-                      child: CircularProgressIndicator(
-                        color: Color(0xFF6C63FF),
-                      ),
-                    ),
-                  );
-                } else {
-                  return const LoginPage();
-                }
-              },
-            ),
+          : const SplashPage(),
     );
   }
 }

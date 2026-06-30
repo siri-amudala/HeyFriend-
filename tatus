@@ -1,0 +1,77 @@
+warning: in the working copy of 'Version_2_Advanced/Phase_11_Goals.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Version_2_Advanced/Phase_12_LifeEvents.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Version_2_Advanced/Phase_14_Insights.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/core/services/audio_playback_service.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/core/services/audio_player_manager.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/core/services/audio_recording_service.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/core/services/audio_storage_service.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/core/services/chat_service.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/core/services/injection_container.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/core/services/memory_service.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/core/services/prompt_manager.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/core/services/speech_service.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/core/services/tts_service.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/auth/data/datasources/auth_remote_data_source.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/auth/presentation/pages/forgot_password_page.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/auth/presentation/pages/home_placeholder_page.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/auth/presentation/pages/login_page.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/auth/presentation/pages/signup_page.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/chat/data/datasources/chat_remote_data_source.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/chat/data/repositories/chat_repository_impl.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/chat/data/repositories/conversation_repository_impl.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/chat/domain/repositories/conversation_repository.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/chat/presentation/bloc/chat_bloc.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/chat/presentation/bloc/chat_event.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/chat/presentation/bloc/chat_state.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/features/chat/presentation/pages/chat_page.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/main.dart', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pubspec.lock', LF will be replaced by CRLF the next time Git touches it
+.gitignore
+Version_2_Advanced/Phase_10_Emotion.md
+Version_2_Advanced/Phase_11_Goals.md
+Version_2_Advanced/Phase_12_LifeEvents.md
+Version_2_Advanced/Phase_13_ReverseTalk.md
+Version_2_Advanced/Phase_14_Insights.md
+Version_2_Advanced/Phase_15_Notifications.md
+Version_2_Advanced/Phase_9_UI.md
+android/app/build.gradle.kts
+android/app/src/main/AndroidManifest.xml
+android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+lib/core/services/audio_playback_service.dart
+lib/core/services/audio_player_manager.dart
+lib/core/services/audio_recording_service.dart
+lib/core/services/audio_storage_service.dart
+lib/core/services/chat_service.dart
+lib/core/services/injection_container.dart
+lib/core/services/memory_service.dart
+lib/core/services/prompt_manager.dart
+lib/core/services/speech_service.dart
+lib/core/services/tts_service.dart
+lib/core/utils/blob_url_creator.dart
+lib/core/utils/blob_url_creator_stub.dart
+lib/core/utils/blob_url_creator_web.dart
+lib/features/auth/data/datasources/auth_remote_data_source.dart
+lib/features/auth/presentation/pages/forgot_password_page.dart
+lib/features/auth/presentation/pages/home_placeholder_page.dart
+lib/features/auth/presentation/pages/login_page.dart
+lib/features/auth/presentation/pages/signup_page.dart
+lib/features/chat/data/datasources/chat_remote_data_source.dart
+lib/features/chat/data/repositories/chat_repository_impl.dart
+lib/features/chat/data/repositories/conversation_repository_impl.dart
+lib/features/chat/domain/repositories/conversation_repository.dart
+lib/features/chat/presentation/bloc/chat_bloc.dart
+lib/features/chat/presentation/bloc/chat_event.dart
+lib/features/chat/presentation/bloc/chat_state.dart
+lib/features/chat/presentation/pages/chat_page.dart
+lib/main.dart
+pubspec.lock
+pubspec.yaml
+web/favicon.png
+web/icons/Icon-192.png
+web/icons/Icon-512.png
+web/icons/Icon-maskable-192.png
+web/icons/Icon-maskable-512.png

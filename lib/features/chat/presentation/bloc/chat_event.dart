@@ -63,3 +63,6 @@ class ExtractMemoriesAndSummarize extends ChatEvent {
   @override
   List<Object?> get props => [userId, conversationId];
 }
+
+class ToggleReverseTalkMode extends ChatEvent {}
+

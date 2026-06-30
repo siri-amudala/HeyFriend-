@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_profile_model.dart';
 
@@ -90,7 +89,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> signInWithGoogle() async {
     await supabaseClient.auth.signInWithOAuth(
       OAuthProvider.google,
-      redirectTo: kIsWeb ? null : 'io.supabase.heyfriend://login-callback',
+      redirectTo: 'io.supabase.heyfriend://login-callback',
     );
   }
 

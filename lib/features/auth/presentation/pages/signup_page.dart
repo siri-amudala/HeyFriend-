@@ -12,6 +12,25 @@ class SignupPage extends StatefulWidget {
   State<SignupPage> createState() => _SignupPageState();
 }
 
+class _NotificationHelper {
+  static void showSnackBar(BuildContext context, String message, {bool isError = true}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: isError ? const Color(0xFFD97A7A) : const Color(0xFF74A86A),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+    );
+  }
+}
+
 class _SignupPageState extends State<SignupPage> {
   int _currentStep = 0;
   final _step1FormKey = GlobalKey<FormState>();
@@ -90,7 +109,6 @@ class _SignupPageState extends State<SignupPage> {
   }
 
   void _updateFullProfile(dynamic user) {
-    // Collect interest and hobby lists
     final interests = _interestsController.text
         .split(',')
         .map((e) => e.trim())
@@ -102,7 +120,6 @@ class _SignupPageState extends State<SignupPage> {
         .where((e) => e.isNotEmpty)
         .toList();
 
-    // Create updated profile
     final updatedProfile = user.copyWith(
       age: int.tryParse(_ageController.text.trim()),
       gender: _selectedGender,
@@ -115,95 +132,75 @@ class _SignupPageState extends State<SignupPage> {
       profileCompletionStatus: 100, // Fully completed
     );
 
-    // Send profile update
     context.read<AuthBloc>().add(ProfileUpdated(profile: updatedProfile));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F6F1),
       appBar: AppBar(
-        title: Text('Create Account', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text('Create Account', style: GoogleFonts.outfit(color: const Color(0xFF2F3437), fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF2F3437), size: 20),
           onPressed: _currentStep > 0 ? _prevStep : () => Navigator.pop(context),
         ),
       ),
-      extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0F0F1A), Color(0xFF1E1435)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: BlocConsumer<AuthBloc, AuthState>(
-            listener: (context, state) {
-              if (state is AuthError) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(state.message),
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                  ),
-                );
-              } else if (state is Authenticated) {
-                // If profile is not complete yet, write details
-                if (state.user.profileCompletionStatus < 100) {
-                  _updateFullProfile(state.user);
-                } else {
-                  // Profile is complete! Navigate to root
-                  Navigator.of(context).popUntil((route) => route.isFirst);
-                }
+      body: SafeArea(
+        child: BlocConsumer<AuthBloc, AuthState>(
+          listener: (context, state) {
+            if (state is AuthError) {
+              _NotificationHelper.showSnackBar(context, state.message);
+            } else if (state is Authenticated) {
+              if (state.user.profileCompletionStatus < 100) {
+                _updateFullProfile(state.user);
+              } else {
+                Navigator.of(context).popUntil((route) => route.isFirst);
               }
-            },
-            builder: (context, state) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Step indicators
-                    const SizedBox(height: 10),
-                    _buildStepProgress(),
-                    const SizedBox(height: 30),
+            }
+          },
+          builder: (context, state) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 10),
+                  _buildStepProgress(),
+                  const SizedBox(height: 30),
 
-                    // Forms based on step
-                    Expanded(
-                      child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        child: state is AuthLoading
-                            ? SizedBox(
-                                height: MediaQuery.of(context).size.height * 0.5,
-                                child: const Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      CircularProgressIndicator(color: Color(0xFF6C63FF)),
-                                      SizedBox(height: 16),
-                                      Text(
-                                        'Setting up your secure profile...',
-                                        style: TextStyle(color: Colors.white70),
-                                      ),
-                                    ],
-                                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: state is AuthLoading
+                          ? SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.5,
+                              child: const Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    CircularProgressIndicator(color: Color(0xFFA7BC73)),
+                                    SizedBox(height: 16),
+                                    Text(
+                                      'Setting up your secure profile...',
+                                      style: TextStyle(color: Color(0xFF6F746B)),
+                                    ),
+                                  ],
                                 ),
-                              )
-                            : _buildFormContent(state),
-                      ),
+                              ),
+                            )
+                          : _buildFormContent(state),
                     ),
+                  ),
 
-                    // Step Navigation buttons
-                    if (state is! AuthLoading) _buildNavigationButtons(),
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              );
-            },
-          ),
+                  if (state is! AuthLoading) _buildNavigationButtons(),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
@@ -218,7 +215,7 @@ class _SignupPageState extends State<SignupPage> {
             margin: const EdgeInsets.symmetric(horizontal: 4),
             height: 4,
             decoration: BoxDecoration(
-              color: isActive ? const Color(0xFF6C63FF) : Colors.white12,
+              color: isActive ? const Color(0xFFA7BC73) : const Color(0xFFEAE4D8),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -237,12 +234,12 @@ class _SignupPageState extends State<SignupPage> {
             children: [
               Text(
                 'Account Credentials',
-                style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold),
+                style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: const Color(0xFF2F3437)),
               ),
               const SizedBox(height: 8),
               const Text(
                 'Let\'s create your base account login.',
-                style: TextStyle(color: Colors.white54),
+                style: TextStyle(color: Color(0xFF6F746B)),
               ),
               const SizedBox(height: 24),
               _buildTextField(
@@ -272,7 +269,10 @@ class _SignupPageState extends State<SignupPage> {
                 icon: Icons.lock_outlined,
                 obscureText: _obscurePassword,
                 suffixIcon: IconButton(
-                  icon: Icon(_obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                  icon: Icon(
+                    _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                    color: const Color(0xFF6F746B),
+                  ),
                   onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                 ),
                 validator: (v) => v == null || v.length < 6 ? 'Password must be at least 6 characters' : null,
@@ -292,32 +292,32 @@ class _SignupPageState extends State<SignupPage> {
               const SizedBox(height: 24),
               Row(
                 children: [
-                  const Expanded(child: Divider(color: Colors.white10)),
+                  const Expanded(child: Divider(color: Color(0xFFEAE4D8))),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Text(
                       'OR',
                       style: GoogleFonts.outfit(
                         fontSize: 14,
-                        color: Colors.white38,
+                        color: const Color(0xFF6F746B),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const Expanded(child: Divider(color: Colors.white10)),
+                  const Expanded(child: Divider(color: Color(0xFFEAE4D8))),
                 ],
               ),
               const SizedBox(height: 24),
               OutlinedButton(
                 onPressed: state is AuthLoading ? null : _signUpWithGoogle,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF2F3437),
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  side: const BorderSide(color: Colors.white24),
+                  side: const BorderSide(color: Color(0xFFEAE4D8), width: 1.5),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(24),
                   ),
-                  backgroundColor: Colors.white.withValues(alpha: 0.05),
+                  backgroundColor: const Color(0xFFFCFBF8),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -328,7 +328,7 @@ class _SignupPageState extends State<SignupPage> {
                       width: 20,
                       errorBuilder: (context, error, stackTrace) => const Icon(
                         Icons.g_mobiledata,
-                        color: Colors.white,
+                        color: Color(0xFF2F3437),
                         size: 24,
                       ),
                     ),
@@ -355,12 +355,12 @@ class _SignupPageState extends State<SignupPage> {
             children: [
               Text(
                 'Demographics',
-                style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold),
+                style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: const Color(0xFF2F3437)),
               ),
               const SizedBox(height: 8),
               const Text(
                 'Tell us a bit about yourself to personalize HeyFriend.',
-                style: TextStyle(color: Colors.white54),
+                style: TextStyle(color: Color(0xFF6F746B)),
               ),
               const SizedBox(height: 24),
               _buildTextField(
@@ -376,38 +376,37 @@ class _SignupPageState extends State<SignupPage> {
                 },
               ),
               const SizedBox(height: 20),
-              // Gender Dropdown
               DropdownButtonFormField<String>(
-                // ignore: deprecated_member_use
                 value: _selectedGender,
                 items: _genders.map((g) {
                   return DropdownMenuItem<String>(
                     value: g,
-                    child: Text(g),
+                    child: Text(g, style: const TextStyle(color: Color(0xFF2F3437))),
                   );
                 }).toList(),
                 onChanged: (val) => setState(() => _selectedGender = val),
+                dropdownColor: const Color(0xFFFCFBF8),
                 decoration: InputDecoration(
                   labelText: 'Gender',
-                  labelStyle: const TextStyle(color: Colors.white60),
-                  prefixIcon: const Icon(Icons.wc_outlined, color: Colors.white60),
+                  labelStyle: const TextStyle(color: Color(0xFF6F746B)),
+                  prefixIcon: const Icon(Icons.wc_outlined, color: Color(0xFF6F746B)),
                   filled: true,
-                  fillColor: const Color(0xFF1E1E2F).withValues(alpha: 0.8),
+                  fillColor: const Color(0xFFFCFBF8),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: Colors.white10),
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: Color(0xFFEAE4D8)),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: Color(0xFF6C63FF), width: 1.5),
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: Color(0xFFA7BC73), width: 1.5),
                   ),
                   errorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: Color(0xFFD97A7A)),
                   ),
                   focusedErrorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(color: Theme.of(context).colorScheme.error, width: 1.5),
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: Color(0xFFD97A7A), width: 1.5),
                   ),
                 ),
                 validator: (v) => v == null ? 'Please select your gender' : null,
@@ -438,12 +437,12 @@ class _SignupPageState extends State<SignupPage> {
             children: [
               Text(
                 'Personalization',
-                style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold),
+                style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: const Color(0xFF2F3437)),
               ),
               const SizedBox(height: 8),
               const Text(
                 'Help HeyFriend understand your interests and aspirations.',
-                style: TextStyle(color: Colors.white54),
+                style: TextStyle(color: Color(0xFF6F746B)),
               ),
               const SizedBox(height: 24),
               _buildTextField(
@@ -500,31 +499,31 @@ class _SignupPageState extends State<SignupPage> {
       obscureText: obscureText,
       maxLines: maxLines,
       keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: Color(0xFF2F3437)),
       decoration: InputDecoration(
         labelText: label,
         hintText: placeholder,
-        hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
-        labelStyle: const TextStyle(color: Colors.white60),
-        prefixIcon: Icon(icon, color: Colors.white60),
+        hintStyle: const TextStyle(color: Color(0xFF6F746B), fontSize: 13),
+        labelStyle: const TextStyle(color: Color(0xFF6F746B)),
+        prefixIcon: Icon(icon, color: const Color(0xFF6F746B)),
         suffixIcon: suffixIcon,
         filled: true,
-        fillColor: const Color(0xFF1E1E2F).withValues(alpha: 0.8),
+        fillColor: const Color(0xFFFCFBF8),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Colors.white10),
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFFEAE4D8)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFF6C63FF), width: 1.5),
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFFA7BC73), width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFFD97A7A)),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Theme.of(context).colorScheme.error, width: 1.5),
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFFD97A7A), width: 1.5),
         ),
       ),
       validator: validator,
@@ -540,12 +539,13 @@ class _SignupPageState extends State<SignupPage> {
             child: OutlinedButton(
               onPressed: _prevStep,
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
+                foregroundColor: const Color(0xFF2F3437),
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                side: const BorderSide(color: Colors.white24),
+                side: const BorderSide(color: Color(0xFFEAE4D8), width: 1.5),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(24),
                 ),
+                backgroundColor: const Color(0xFFFCFBF8),
               ),
               child: Text(
                 'Back',
@@ -560,14 +560,13 @@ class _SignupPageState extends State<SignupPage> {
           child: ElevatedButton(
             onPressed: isLastStep ? _submit : _nextStep,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6C63FF),
+              backgroundColor: const Color(0xFFA7BC73),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(24),
               ),
-              elevation: 4,
-              shadowColor: const Color(0xFF6C63FF).withValues(alpha: 0.4),
+              elevation: 0,
             ),
             child: Text(
               isLastStep ? 'Create Account' : 'Continue',

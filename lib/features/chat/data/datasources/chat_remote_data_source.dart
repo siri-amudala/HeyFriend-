@@ -9,6 +9,9 @@ abstract class ChatRemoteDataSource {
   Future<List<ConversationModel>> getUserConversations(String userId);
   Future<MessageModel> addMessage(MessageModel message);
   Future<List<MessageModel>> getConversationMessages(String conversationId);
+  Future<void> addEmotion({required String messageId, required String userId, required String emotion, required String intensity});
+  Future<List<Map<String, dynamic>>> getUserEmotions(String userId);
+  Future<void> updateConversationEmotionalState({required String conversationId, required String overallEmotionalState});
 }
 
 class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
@@ -79,6 +82,46 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
           .eq('conversation_id', conversationId)
           .order('created_at', ascending: true);
       return (response as List).map((e) => MessageModel.fromJson(e)).toList();
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> addEmotion({required String messageId, required String userId, required String emotion, required String intensity}) async {
+    try {
+      await supabaseClient.from('emotions').insert({
+        'message_id': messageId,
+        'user_id': userId,
+        'emotion': emotion,
+        'intensity': intensity,
+      });
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> getUserEmotions(String userId) async {
+    try {
+      final response = await supabaseClient
+          .from('emotions')
+          .select()
+          .eq('user_id', userId)
+          .order('analysis_date', ascending: false);
+      return List<Map<String, dynamic>>.from(response);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> updateConversationEmotionalState({required String conversationId, required String overallEmotionalState}) async {
+    try {
+      await supabaseClient
+          .from('conversations')
+          .update({'overall_emotional_state': overallEmotionalState})
+          .eq('id', conversationId);
     } catch (e) {
       throw ServerException(message: e.toString());
     }

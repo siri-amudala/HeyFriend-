@@ -1,24 +1,26 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:http/http.dart' as http;
 import '../../../features/chat/domain/entities/message.dart';
+import '../utils/api_error_handler.dart';
 
 class ChatService {
   final String _apiKey;
 
-  ChatService({String? apiKey}) : _apiKey = apiKey ?? dotenv.env['GEMINI_API_KEY'] ?? '';
+  ChatService({String? apiKey}) : _apiKey = (apiKey ?? dotenv.env['GEMINI_API_KEY'] ?? '').trim();
 
   Future<String> generateReply({
     required String systemPrompt,
     required List<Message> history,
     required String currentMessageText,
   }) async {
-    final groqKey = dotenv.env['GROQ_API_KEY'] ?? '';
+    final groqKey = (dotenv.env['GROQ_API_KEY'] ?? '').trim();
 
     // If Gemini key is empty but Groq is available, go straight to Groq
     if (_apiKey.isEmpty && groqKey.isNotEmpty) {
-      return _generateReplyWithGroq(
+      return _generateReplyWithGroqWithRetry(
         systemPrompt: systemPrompt,
         history: history,
         currentMessageText: currentMessageText,
@@ -27,46 +29,118 @@ class ChatService {
     }
 
     if (_apiKey.isEmpty) {
-      throw Exception('GEMINI_API_KEY is not configured in the environment variables.');
+      throw Exception('Configuration error: Gemini API key is missing.');
     }
 
+    // Try Gemini with automatic retry for transient errors
     try {
-      final model = GenerativeModel(
-        model: 'gemini-2.5-flash', // Using Gemini 2.5 Flash
-        apiKey: _apiKey,
-        systemInstruction: Content.system(systemPrompt),
-      );
-
-      // Map conversation message history to Google Generative AI Content objects
-      final contents = history.map((msg) {
-        final role = msg.sender == SenderType.user ? 'user' : 'model';
-        return Content(role, [TextPart(msg.text ?? '')]);
-      }).toList();
-
-      // Add current user message
-      contents.add(Content('user', [TextPart(currentMessageText)]));
-
-      final response = await model.generateContent(contents);
-      final text = response.text;
-      if (text == null || text.isEmpty) {
-        throw Exception('Gemini generated an empty response.');
+      if (kDebugMode) {
+        debugPrint('ChatService: Initiating Gemini reply. Key length: ${_apiKey.length}, Groq key length: ${groqKey.length}');
       }
-      return text;
+      return await runWithRetry(
+        action: () async {
+          final model = GenerativeModel(
+            model: 'gemini-2.5-flash', // Using Gemini 2.5 Flash
+            apiKey: _apiKey,
+            systemInstruction: Content.system(systemPrompt),
+          );
+
+          // Map conversation message history to Google Generative AI Content objects
+          final contents = history.map((msg) {
+            final role = msg.sender == SenderType.user ? 'user' : 'model';
+            return Content(role, [TextPart(msg.text ?? '')]);
+          }).toList();
+
+          // Add current user message
+          contents.add(Content('user', [TextPart(currentMessageText)]));
+
+          final response = await model.generateContent(contents);
+          final text = response.text;
+          if (text == null || text.isEmpty) {
+            throw Exception('Gemini generated an empty response.');
+          }
+          return text;
+        },
+        shouldRetry: (err) {
+          // If Gemini quota/rate limits are exceeded, switch to Groq immediately (do not retry Gemini)
+          if (isGeminiQuotaExceeded(err)) {
+            return false;
+          }
+          // Retry for transient connection or server issues
+          final errStr = err.toString().toLowerCase();
+          return errStr.contains('socketexception') ||
+              errStr.contains('timeout') ||
+              errStr.contains('500') ||
+              errStr.contains('503') ||
+              errStr.contains('unavailable');
+        },
+      );
     } catch (e) {
+      if (kDebugMode) {
+        debugPrint('ChatService: Gemini generation failed: $e');
+      }
+
       // Fallback to Groq if available
       if (groqKey.isNotEmpty) {
+        if (kDebugMode) {
+          debugPrint('ChatService: Switching to Groq fallback due to Gemini error...');
+        }
         try {
-          return await _generateReplyWithGroq(
+          return await _generateReplyWithGroqWithRetry(
             systemPrompt: systemPrompt,
             history: history,
             currentMessageText: currentMessageText,
             apiKey: groqKey,
           );
         } catch (groqErr) {
-          throw Exception('Gemini error: $e\nGroq fallback error: $groqErr');
+          if (kDebugMode) {
+            debugPrint('ChatService: Groq fallback failed: $groqErr');
+          }
+          rethrow;
         }
       }
-      rethrow;
+
+      // If no Groq fallback is available, return clean user-facing error message
+      if (isGeminiQuotaExceeded(e)) {
+        throw const GroqRateLimitException(); // Translates to: "I'm temporarily busy. Please try again in a few moments."
+      }
+      throw Exception('Failed to generate a response. Please check your connection and try again. (Gemini Error: $e)');
+    }
+  }
+
+  Future<String> _generateReplyWithGroqWithRetry({
+    required String systemPrompt,
+    required List<Message> history,
+    required String currentMessageText,
+    required String apiKey,
+  }) async {
+    try {
+      return await runWithRetry(
+        action: () => _generateReplyWithGroq(
+          systemPrompt: systemPrompt,
+          history: history,
+          currentMessageText: currentMessageText,
+          apiKey: apiKey,
+        ),
+        shouldRetry: (err) {
+          // Retry for connection issues, timeouts, or transient server/rate-limiting errors
+          final errStr = err.toString().toLowerCase();
+          return errStr.contains('socketexception') ||
+              errStr.contains('timeout') ||
+              errStr.contains('500') ||
+              errStr.contains('503') ||
+              errStr.contains('429') ||
+              errStr.contains('rate limit');
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Groq generation failed: $e');
+      }
+      if (isGroqRateLimitExceeded(e)) {
+        throw const GroqRateLimitException();
+      }
+      throw Exception('Failed to generate a response. Please check your connection and try again.');
     }
   }
 
@@ -92,6 +166,10 @@ class ChatService {
       'messages': messages,
     });
     
+    if (kDebugMode) {
+      debugPrint('ChatService: Sending request to Groq API. URL: $url, Headers: Auth length ${apiKey.length}');
+    }
+
     final response = await http.post(
       url,
       headers: {
@@ -102,10 +180,17 @@ class ChatService {
       body: body,
     );
     
+    if (kDebugMode) {
+      debugPrint('ChatService: Groq API response status: ${response.statusCode}, body: ${response.body}');
+    }
+
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       return data['choices'][0]['message']['content'] as String;
     } else {
+      if (response.statusCode == 429 || isGroqRateLimitExceeded(response.body)) {
+        throw const GroqRateLimitException();
+      }
       throw Exception('Groq API Error: ${response.statusCode} - ${response.body}');
     }
   }
