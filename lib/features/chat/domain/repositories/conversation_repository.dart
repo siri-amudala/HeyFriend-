@@ -12,4 +12,5 @@ abstract class ConversationRepository {
   Future<Either<Failure, void>> addEmotion({required String messageId, required String userId, required String emotion, required String intensity});
   Future<Either<Failure, List<Map<String, dynamic>>>> getUserEmotions(String userId);
   Future<Either<Failure, void>> updateConversationEmotionalState({required String conversationId, required String overallEmotionalState});
+  Future<Either<Failure, void>> updateConversationSummary({required String conversationId, required String summary});
 }

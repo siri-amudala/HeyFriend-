@@ -280,64 +280,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 28),
 
-                      // OR Divider
-                      Row(
-                        children: [
-                          const Expanded(child: Divider(color: Color(0xFFEAE4D8))),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                            child: Text(
-                              'OR',
-                              style: GoogleFonts.outfit(
-                                fontSize: 14,
-                                color: const Color(0xFF6F746B),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const Expanded(child: Divider(color: Color(0xFFEAE4D8))),
-                        ],
-                      ),
-                      const SizedBox(height: 28),
-
-                      // Google Sign In Button
-                      OutlinedButton(
-                        onPressed: state is AuthLoading ? null : _signInWithGoogle,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF2F3437),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          side: const BorderSide(color: Color(0xFFEAE4D8), width: 1.5),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          backgroundColor: const Color(0xFFFCFBF8),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.network(
-                              'https://auth.supabase.io/v1/assets/google-icon.svg',
-                              height: 20,
-                              width: 20,
-                              errorBuilder: (context, error, stackTrace) => const Icon(
-                                Icons.g_mobiledata,
-                                color: Color(0xFF2F3437),
-                                size: 24,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              'Continue with Google',
-                              style: GoogleFonts.outfit(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 36),
-
                       // Sign up prompt
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,

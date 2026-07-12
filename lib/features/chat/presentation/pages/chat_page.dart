@@ -51,39 +51,10 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
     super.dispose();
   }
 
-  Widget _buildPulsingDot() {
-    return ScaleTransition(
-      scale: _scaleAnimation,
-      child: Container(
-        width: 8,
-        height: 8,
-        decoration: const BoxDecoration(
-          color: Color(0xFFD97A7A),
-          shape: BoxShape.circle,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ChatBloc, ChatState>(
       builder: (context, state) {
-        bool isReverseTalkMode = false;
-        if (state is ChatLoaded) {
-          isReverseTalkMode = state.isReverseTalkMode;
-        } else if (state is ChatRecording) {
-          isReverseTalkMode = state.isReverseTalkMode;
-        } else if (state is ChatTranscribing) {
-          isReverseTalkMode = state.isReverseTalkMode;
-        } else if (state is ChatSending) {
-          isReverseTalkMode = state.isReverseTalkMode;
-        } else if (state is ChatGenerating) {
-          isReverseTalkMode = state.isReverseTalkMode;
-        } else if (state is ChatError) {
-          isReverseTalkMode = state.isReverseTalkMode;
-        }
-
         return Scaffold(
           backgroundColor: const Color(0xFFF8F6F1),
           appBar: AppBar(
@@ -93,60 +64,15 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
               icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF2F3437), size: 20),
               onPressed: () => Navigator.pop(context),
             ),
-            title: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Voice Lounge',
-                  style: GoogleFonts.outfit(
-                    color: const Color(0xFF2F3437),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                  ),
-                ),
-                if (isReverseTalkMode)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2.0),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _buildPulsingDot(),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Socratic Guide Active',
-                          style: GoogleFonts.outfit(
-                            color: const Color(0xFFD97A7A),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+            title: Text(
+              'Voice Chat',
+              style: GoogleFonts.outfit(
+                color: const Color(0xFF2F3437),
+                fontWeight: FontWeight.w600,
+                fontSize: 18,
+              ),
             ),
             centerTitle: true,
-            actions: [
-              Row(
-                children: [
-                  Tooltip(
-                    message: 'Reverse Talk Mode (Socratic Guide)',
-                    child: Switch(
-                      value: isReverseTalkMode,
-                      onChanged: (value) {
-                        context.read<ChatBloc>().add(ToggleReverseTalkMode());
-                      },
-                      activeThumbColor: const Color(0xFFA7BC73),
-                      activeTrackColor: const Color(0xFFA7BC73).withOpacity(0.3),
-                      inactiveThumbColor: const Color(0xFF6F746B).withOpacity(0.5),
-                      inactiveTrackColor: const Color(0xFFEAE4D8),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              )
-            ],
           ),
           body: BlocConsumer<ChatBloc, ChatState>(
             listener: (context, state) {

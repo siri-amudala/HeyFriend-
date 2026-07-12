@@ -20,12 +20,13 @@ class ChatService {
 
     // If Gemini key is empty but Groq is available, go straight to Groq
     if (_apiKey.isEmpty && groqKey.isNotEmpty) {
-      return _generateReplyWithGroqWithRetry(
+      final rawReply = await _generateReplyWithGroqWithRetry(
         systemPrompt: systemPrompt,
         history: history,
         currentMessageText: currentMessageText,
         apiKey: groqKey,
       );
+      return _parseReply(rawReply);
     }
 
     if (_apiKey.isEmpty) {
@@ -37,7 +38,7 @@ class ChatService {
       if (kDebugMode) {
         debugPrint('ChatService: Initiating Gemini reply. Key length: ${_apiKey.length}, Groq key length: ${groqKey.length}');
       }
-      return await runWithRetry(
+      final rawReply = await runWithRetry(
         action: () async {
           final model = GenerativeModel(
             model: 'gemini-2.5-flash', // Using Gemini 2.5 Flash
@@ -75,6 +76,7 @@ class ChatService {
               errStr.contains('unavailable');
         },
       );
+      return _parseReply(rawReply);
     } catch (e) {
       if (kDebugMode) {
         debugPrint('ChatService: Gemini generation failed: $e');
@@ -86,12 +88,13 @@ class ChatService {
           debugPrint('ChatService: Switching to Groq fallback due to Gemini error...');
         }
         try {
-          return await _generateReplyWithGroqWithRetry(
+          final rawReply = await _generateReplyWithGroqWithRetry(
             systemPrompt: systemPrompt,
             history: history,
             currentMessageText: currentMessageText,
             apiKey: groqKey,
           );
+          return _parseReply(rawReply);
         } catch (groqErr) {
           if (kDebugMode) {
             debugPrint('ChatService: Groq fallback failed: $groqErr');
@@ -193,5 +196,37 @@ class ChatService {
       }
       throw Exception('Groq API Error: ${response.statusCode} - ${response.body}');
     }
+  }
+
+  String _parseReply(String responseText) {
+    if (responseText.isEmpty) return '';
+
+    // Regex to match <reply>...</reply> tags (case-insensitive, matches across lines)
+    final replyRegex = RegExp(r'<reply>(.*?)</reply>', caseSensitive: false, dotAll: true);
+    final replyMatch = replyRegex.firstMatch(responseText);
+    
+    if (replyMatch != null) {
+      return replyMatch.group(1)!.trim();
+    }
+
+    // Try fallback for <response>...</response>
+    final responseRegex = RegExp(r'<response>(.*?)</response>', caseSensitive: false, dotAll: true);
+    final responseMatch = responseRegex.firstMatch(responseText);
+    if (responseMatch != null) {
+      return responseMatch.group(1)!.trim();
+    }
+
+    // If tags are missing but <analysis> exists, clean it up
+    String cleaned = responseText;
+    final analysisRegex = RegExp(r'<analysis>.*?</analysis>', caseSensitive: false, dotAll: true);
+    cleaned = cleaned.replaceAll(analysisRegex, '');
+
+    final thoughtRegex = RegExp(r'<thought>.*?</thought>', caseSensitive: false, dotAll: true);
+    cleaned = cleaned.replaceAll(thoughtRegex, '');
+
+    // Strip any remaining XML-like tags
+    cleaned = cleaned.replaceAll(RegExp(r'<[^>]*>'), '');
+
+    return cleaned.trim();
   }
 }

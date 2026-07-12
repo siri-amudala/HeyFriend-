@@ -60,6 +60,7 @@ import '../../features/insights/domain/usecases/get_growth_insights_usecase.dart
 import '../../features/insights/presentation/bloc/insights_bloc.dart';
 import '../../core/services/insights_generator.dart';
 import '../../core/services/notification_service.dart';
+import '../../core/services/journal_service.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 final sl = GetIt.instance;
@@ -94,6 +95,7 @@ Future<void> init() async {
         getLifeEventsUseCase: sl(),
         saveReflectionSessionUseCase: sl(),
         reflectionCategorizer: sl(),
+        journalService: sl(),
       ));
 
   sl.registerFactory(
@@ -223,6 +225,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => ReflectionCategorizer(apiKey: dotenv.env['GEMINI_API_KEY'] ?? ''));
   sl.registerLazySingleton(() => InsightsGenerator(apiKey: dotenv.env['GEMINI_API_KEY'] ?? ''));
   sl.registerLazySingleton(() => NotificationService());
+  sl.registerLazySingleton(() => JournalService(supabaseClient: sl()));
 
   // External services
   sl.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);

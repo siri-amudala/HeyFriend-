@@ -167,4 +167,19 @@ class ChatRepositoryImpl implements ChatRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> updateConversationSummary({required String conversationId, required String summary}) async {
+    try {
+      await remoteDataSource.updateConversationSummary(conversationId: conversationId, summary: summary);
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      if (e.toString().contains('SocketException') || e.toString().contains('Failed host lookup')) {
+        return Left(ServerFailure('No internet connection. Please check your network.'));
+      }
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }

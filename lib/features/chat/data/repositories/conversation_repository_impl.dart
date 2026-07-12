@@ -108,4 +108,16 @@ class ConversationRepositoryImpl implements ConversationRepository {
       return Left(ServerFailure('Unexpected error: ${e.toString()}'));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> updateConversationSummary({required String conversationId, required String summary}) async {
+    try {
+      await remoteDataSource.updateConversationSummary(conversationId: conversationId, summary: summary);
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      return Left(ServerFailure('Unexpected error: ${e.toString()}'));
+    }
+  }
 }

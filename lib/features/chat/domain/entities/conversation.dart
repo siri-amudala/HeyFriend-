@@ -23,4 +23,20 @@ class Conversation extends Equatable {
         overallEmotionalState,
         createdAt,
       ];
+
+  Conversation copyWith({
+    String? id,
+    String? userId,
+    String? summary,
+    String? overallEmotionalState,
+    DateTime? createdAt,
+  }) {
+    return Conversation(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      summary: summary ?? this.summary,
+      overallEmotionalState: overallEmotionalState ?? this.overallEmotionalState,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
 }
